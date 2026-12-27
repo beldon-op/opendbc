@@ -1,6 +1,7 @@
 import unittest
 
 from opendbc.car import structs
+from opendbc.car.can_definitions import CanData
 from opendbc.car.lateral import get_max_angle_vm
 from opendbc.car.subaru.carcontroller import get_safety_CP
 from opendbc.car.subaru.fingerprints import FW_VERSIONS
@@ -43,3 +44,12 @@ class TestSubaruAngleControl(unittest.TestCase):
       can_sends = self.CI.apply(CC)[1] + self.CI.apply(CC)[1]  # one steering message every two frames
       dat, = [dat for addr, dat, _ in can_sends if addr == 0x124]
       self.assertEqual(steer_req, bool(dat[1] & 0x10), f"message {i}")
+
+  def test_cancel_cruise(self):
+    # EyeSight gets the car's message, only the seatbelt and checksum change to cancel
+    stock, unbuckled = bytes.fromhex("c10a118782fa1000"), bytes.fromhex("c20a118782fa1100")
+    self.CI.update([(0, [CanData(0x390, stock, 0)])])
+    for cancel, brake, dat in ((False, False, stock), (True, False, unbuckled), (True, True, stock)):
+      self.CI.CS.out.brakePressed = brake
+      CC = structs.CarControl(cruiseControl=structs.CarControl.CruiseControl(cancel=cancel)).as_reader()
+      self.assertTrue((0x390, dat, 2) in self.CI.apply(CC)[1])

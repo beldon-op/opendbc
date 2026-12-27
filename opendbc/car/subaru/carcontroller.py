@@ -146,6 +146,10 @@ class CarController(CarControllerBase):
         if self.CP.flags & SubaruFlags.SEND_INFOTAINMENT:
           can_sends.append(subarucan.create_es_infotainment(self.packer, self.frame // 10, CS.es_infotainment_msg, hud_control.visualAlert))
 
+      # ES_Distance can't cancel on angle LKAS, but EyeSight cancels by itself when the driver unbuckles or brakes
+      if self.CP.flags & SubaruFlags.LKAS_ANGLE and CS.dashlights_updated:
+        can_sends.append(subarucan.create_dashlights(self.packer, CS.dashlights_msg, pcm_cancel_cmd and not CS.out.brakePressed))
+
       if self.CP.openpilotLongitudinalControl:
         if self.frame % 5 == 0:
           can_sends.append(subarucan.create_es_status(self.packer, self.frame // 5, CS.es_status_msg,
@@ -158,7 +162,7 @@ class CarController(CarControllerBase):
                                                         self.CP.openpilotLongitudinalControl, cruise_brake > 0, cruise_throttle))
       else:
         if pcm_cancel_cmd:
-          if not (self.CP.flags & SubaruFlags.HYBRID):
+          if not (self.CP.flags & (SubaruFlags.HYBRID | SubaruFlags.LKAS_ANGLE)):
             bus = CanBus.alt if self.CP.flags & SubaruFlags.GLOBAL_GEN2 else CanBus.main
             can_sends.append(subarucan.create_es_distance(self.packer, CS.es_distance_msg["COUNTER"] + 1, CS.es_distance_msg, bus, pcm_cancel_cmd))
 
