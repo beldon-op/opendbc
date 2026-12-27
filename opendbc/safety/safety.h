@@ -316,9 +316,16 @@ static void disengage_on_press(bool pressed, bool *pressed_prev, bool while_held
 
 static void generic_rx_checks(void) {
   safety.gas_pressed_prev = safety.gas_pressed;
-  // brake and regen also exit controls while held and moving
-  disengage_on_press(safety.brake_pressed, &safety.brake_pressed_prev, safety.vehicle_moving);
-  disengage_on_press(safety.regen_braking, &safety.regen_braking_prev, safety.vehicle_moving);
+  // brake and regen also exit controls while held and moving. Car ports whose engaged latch
+  // must survive pedal presses opt out via disable_pedal_disengage (e.g. BYD - the session gate
+  // lives in the OP controller); prev states are still mirrored so pedal edges stay coherent.
+  if (safety_setup.current_safety_config.disable_pedal_disengage) {
+    safety.brake_pressed_prev = safety.brake_pressed;
+    safety.regen_braking_prev = safety.regen_braking;
+  } else {
+    disengage_on_press(safety.brake_pressed, &safety.brake_pressed_prev, safety.vehicle_moving);
+    disengage_on_press(safety.regen_braking, &safety.regen_braking_prev, safety.vehicle_moving);
+  }
   disengage_on_press(safety.steering_disengage, &safety.steering_disengage_prev, false);
 }
 
@@ -394,6 +401,7 @@ static int set_hooks_copy(uint16_t mode, uint16_t param) {
   safety_setup.current_safety_config.tx_msgs = cfg.tx_msgs;
   safety_setup.current_safety_config.tx_msgs_len = cfg.tx_msgs_len;
   safety_setup.current_safety_config.disable_forwarding = cfg.disable_forwarding;
+  safety_setup.current_safety_config.disable_pedal_disengage = cfg.disable_pedal_disengage;
   return set_status;
 }
 

@@ -52,7 +52,7 @@
                            (0 * (int)sizeof(char[(2 * ((int)MAX_RX_CHECKS - ((int)sizeof((rx)) / (int)sizeof((rx)[0])))) + 1])))
 #define BUILD_SAFETY_CFG(rx, tx) ((safety_config){(rx), RX_CHECKS_LEN(rx), \
                                                   (tx), SAFETY_ARRAY_LEN(tx), \
-                                                  false})
+                                                  false, false})
 #define SET_RX_CHECKS(rx, config) \
   do { \
     (config).rx_checks = (rx); \
@@ -217,6 +217,10 @@ typedef struct {
   const CanMsg *tx_msgs;
   int tx_msgs_len;
   bool disable_forwarding;
+  // opt out of the framework-level brake/regen-paddle disengage in
+  // generic_rx_checks (car ports whose engaged latch must survive pedal
+  // presses; e.g. BYD - the session gate lives in the OP controller)
+  bool disable_pedal_disengage;
 } safety_config;
 
 typedef uint32_t (*get_checksum_t)(const CANPacket_t *msg);
@@ -336,6 +340,15 @@ typedef struct {
   // Only Summon is currently supported due to Autopark not setting Autopark state properly
   bool tesla_autopark;
   bool tesla_autopark_prev;
+
+  bool byd_brake_pedal_pressed;
+  uint32_t byd_acc_main_hold;  // 0x32D frames since ACC main dropped (fall hold)
+  // ACC trio group liveness (vendor fw parity, see modes/byd.h): last µs each
+  // bus-2 ACC-domain member (0=0x32D, 1=0x32E, 2=0x32F) was seen. The vendor
+  // build treats the three as one group and voids the group bookkeeping unless
+  // all slots are fresh; byd_tx_hook mirrors that for the AccControlActive
+  // claim. 0 = never seen.
+  uint32_t byd_acc_seen_ts[3];
 
   bool volkswagen_set_button_prev;
   bool volkswagen_resume_button_prev;
