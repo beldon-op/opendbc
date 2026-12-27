@@ -408,7 +408,7 @@ static safety_config byd_init(uint16_t param) {
   // (valid_quality_flag defaults to ignore_quality_flag when the mode has no
   // get_quality_flag_valid hook), so every entry below sets it to true to
   // reproduce carrot's no-quality-check behavior.
-  static RxCheck byd_rx_checks_torque[] = {
+  static const RxCheck byd_rx_checks_torque[] = {
     {.msg = {{0x11F, 0, 5, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},  // EPS
     {.msg = {{0x122, 0, 8, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // WHEEL_SPEED (all zeros on Song Plus, liveness only)
     {.msg = {{0x1F0, 0, 8, 20U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // ESP_SPEED (real vehicle speed)
@@ -418,7 +418,7 @@ static safety_config byd_init(uint16_t param) {
     {.msg = {{0x318, 0, 8, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // ACC_EPS_STATE
   };
 
-  static RxCheck byd_rx_checks_angle[] = {
+  static const RxCheck byd_rx_checks_angle[] = {
     {.msg = {{0x11F, 0, 5, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},  // EPS
     {.msg = {{0x122, 0, 8, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // WHEEL_SPEED (all zeros on Song Plus, liveness only)
     {.msg = {{0x1F0, 0, 8, 20U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // ESP_SPEED (real vehicle speed)
@@ -433,7 +433,7 @@ static safety_config byd_init(uint16_t param) {
   // covers the whole trio, not just 0x32D. Both are continuous 50 Hz radar
   // broadcasts when the ADAS branch is powered (carstate parses them at 50 Hz
   // too) - requiring them adds no new failure mode beyond 0x32D already having.
-  static RxCheck byd_rx_checks_long[] = {
+  static const RxCheck byd_rx_checks_long[] = {
     {.msg = {{0x11F, 0, 5, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},  // EPS
     {.msg = {{0x122, 0, 8, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // WHEEL_SPEED (all zeros on Song Plus, liveness only)
     {.msg = {{0x1F0, 0, 8, 20U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // ESP_SPEED (real vehicle speed)
@@ -453,7 +453,7 @@ static safety_config byd_init(uint16_t param) {
 
   // Q1 (design): bus-0 set without the bus-2 0x32D entry - passive must not
   // raise safetyRxChecksInvalid over a missing camera-side frame.
-  static RxCheck byd_rx_checks_relay[] = {
+  static const RxCheck byd_rx_checks_relay[] = {
     {.msg = {{0x11F, 0, 5, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},  // EPS
     {.msg = {{0x122, 0, 8, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // WHEEL_SPEED
     {.msg = {{0x1F0, 0, 8, 20U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},   // ESP_SPEED (real vehicle speed)
